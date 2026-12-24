@@ -107,8 +107,8 @@ addEventListener('pointermove', function(e) {
   const dx = e.clientX - lookTouch.x;
   const dy = e.clientY - lookTouch.y;
 
-  player.rotation.y -= dx * 0.006;
-  viewPitch = Math.max(-1.1, Math.min(1.1, viewPitch - dy * 0.006));
+  player.rotation.y += dx * 0.006;
+viewPitch = Math.max(-1.1, Math.min(1.1, viewPitch - dy * 0.006));
 
   lookTouch.x = e.clientX;
   lookTouch.y = e.clientY;
