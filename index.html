@@ -136,7 +136,33 @@ function blocked(x,z,r=.43){if(walls.some(w=>Math.abs(x-w.x)<w.w/2+r&&Math.abs(z
 function updateHUD(){const r=data.realm,w=currentWeapon();$('level').textContent='開放仙域';$('stats').innerHTML='角色：'+(data.gender==='female'?'女':'男')+'　境界：'+realmNames[r]+'<br>修為：'+Math.floor(data.qi).toLocaleString()+'/'+(qiNeeds[r]||'MAX')+'　生命：'+Math.max(0,Math.ceil(hp))+'<br>擊敗：'+kills+'　下品靈石：'+data.stones[0]+'　靈器：'+(w?w.name:'無');$('message').textContent=messageText}
 function spawnEffect(position,color=0x55bbff,size=.5){const m=new THREE.Mesh(new THREE.SphereGeometry(size,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,wireframe:true}));m.position.copy(position);scene.add(m);effectMeshes.push({mesh:m,life:.32,max:.32})}
 function hitEnemy(e,damage){if(!e||!e.mesh||!e.alive)return;e.hp-=damage;spawnEffect(e.mesh.position.clone(),e.boss?0xc56aff:0xffc16b,e.boss?.8:.38);if(e.hp<=0){e.alive=false;scene.remove(e.mesh);e.mesh=null;kills++;data.qi=Math.min(qiCap(),data.qi+(e.boss?60:e.elite?25:15));addStones(e.boss?12:e.elite?4:1);data.materials+=e.boss?5:e.elite?2:1;addItem(e.boss?'Boss材料':e.elite?'精英材料':'怪物材料',e.boss?5:e.elite?2:1);if(Math.random()<.28||e.boss)addPill(data.realm);if(e.boss){data.bosses[data.realm]=true;data.qi=Math.min(qiCap(),data.qi+100);if(Math.random()<.3)addWeapon(Math.min(2,data.realm>=2?4:2));say('擊敗境界 Boss！已解鎖本境界突破條件。')}else say('擊敗敵人，獲得修為與材料！');save()}updateHUD()}
-function attack(){if(screen!=='game'||!started||ended||attackWait>0)return;attackWait=.48;weapon.rotation.x=-.25;setTimeout(()=>weapon.rotation.x=0,170);const dir=new THREE.Vector3(Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y)),origin=player.position;let target=null,best=style==='mage'?7:3.2;for(const e of enemies){if(!e.mesh)continue;const v=new THREE.Vector3(e.mesh.position.x-origin.x,0,e.mesh.position.z-origin.z),d=v.length();if(d<best&&(style==='mage'||v.normalize().dot(dir)>.15)){best=d;target=e}}if(target){const w=currentWeapon();hitEnemy(target,(style==='sword'?27:style==='mage'?22:style==='body'?36:25)+data.realm*4+(w?w.attack:0));spawnEffect(target.mesh?target.mesh.position.clone():origin.clone(),0x7ddcff,.55)}else say('準星方向附近沒有敵人。')}
+function attack(){if(screen!=='game'||!started||ended||attackWait>0)return;attackWait=.48;weapon.rotation.x=-.25;setTimeout(()=>weapon.rotation.x=0,170);const dir=new THREE.Vector3(Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y)),origin=player.position;let target=null,best=style==='mage'?7:3.2;for(const e of enemies){if(!e.mesh)continue;const v=new THREE.Vector3(e.mesh.position.x-origin.x,0,e.mesh.position.z-origin.z),d=v.length();if(d<best&&(style==='mage'||v.normalize().dot(dir)>.15)){best=d;target=e}}if(target){const w=currentWeapon();hitEnemy(target,(style==='sword'?27:style==='mage'?22:style==='body'?36:25)+data.realm*4+(w?w.attack:0));
+const sectEffects=[
+  [0x62d9ff,.75], // 0 青雲劍宗：青藍劍氣
+  [0xffdf80,.85], // 1 太初道宗：金白道光
+  [0x705cff,.95], // 2 九霄雷宗：雷電紫光
+  [0xff65e8,.85], // 3 萬法仙門：幻彩法光
+  [0x54fff0,.85], // 4 天衍陣宗：青色陣光
+  [0xff7138,.9],  // 5 丹霞谷：丹火紅光
+  [0x72ff82,.8],  // 6 百草靈宗：草木綠光
+  [0xffc45c,.9],  // 7 御獸山：獸魂金光
+  [0x6d398f,.9],  // 8 幽冥魔宗：幽冥紫光
+  [0xd51f42,.95], // 9 血煞魔門：血色煞光
+  [0x8cecff,.85], // 10 玄陰宗：寒冰藍光
+  [0x852bce,1.0], // 11 天魔殿：天魔紫光
+  [0x80ff20,.9],  // 12 萬毒窟：毒霧綠光
+  [0xe8f2ff,.8],  // 13 影月樓：銀白月光
+  [0x8a79ff,.9],  // 14 煉魂宗：魂火紫光
+  [0xff3b18,1.0]  // 15 赤炎魔宗：赤炎紅光
+];
+const effect=Number.isInteger(data.sect)&&data.sect>=0&&data.sect<sectEffects.length
+  ?sectEffects[data.sect]:[0x7ddcff,.55];
+spawnEffect(
+  target.mesh?target.mesh.position.clone():origin.clone(),
+  effect[0],
+  effect[1]
+);
+}else say('準星方向附近沒有敵人。')}
 function sectSkill(){
   if(screen!=='game'||!started||ended)return;
 
